@@ -1,0 +1,107 @@
+{
+  "entities": {
+    "UserCloudSettings": {
+      "title": "UserCloudSettings",
+      "description": "Cloud-synced theme and Workspace preferences owned by a single verified user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "themeMode": {
+          "type": "string",
+          "description": "Preferred UI theme mode",
+          "enum": ["dark", "light"],
+          "maxLength": 16
+        },
+        "accentColor": {
+          "type": "string",
+          "description": "Preferred accent color",
+          "enum": ["cyan", "emerald", "blue", "violet", "amber", "rose"],
+          "maxLength": 24
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when settings were last updated"
+        }
+      },
+      "required": ["ownerId", "themeMode", "accentColor", "updatedAt"]
+    },
+    "WorkspaceBookmark": {
+      "title": "WorkspaceBookmark",
+      "description": "Personal pinned Google Workspace item saved by a verified user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the bookmark owner",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "product": {
+          "type": "string",
+          "description": "Google Workspace product identifier",
+          "enum": [
+            "drive",
+            "gmail",
+            "sheets",
+            "calendar",
+            "docs",
+            "slides",
+            "forms",
+            "tasks",
+            "chat",
+            "meet",
+            "contacts",
+            "classroom",
+            "keep"
+          ],
+          "maxLength": 24
+        },
+        "resourceId": {
+          "type": "string",
+          "description": "External Google Workspace resource identifier",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "title": {
+          "type": "string",
+          "description": "Bookmark display title",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "url": {
+          "type": "string",
+          "description": "Optional external link to open the item in Google Workspace",
+          "maxLength": 512
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the bookmark was created"
+        }
+      },
+      "required": ["ownerId", "product", "resourceId", "title", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserCloudSettings"
+      },
+      "description": "Private cloud preferences document per user (no PII stored)."
+    },
+    "/workspace_bookmarks/{bookmarkId}": {
+      "schema": {
+        "$ref": "#/entities/WorkspaceBookmark"
+      },
+      "description": "Private Google Workspace bookmarks owned by individual users."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Weshbien2",
+  "description": "Réseau social français Dark Neon avec fil d'actualité, discussions communautaires, messagerie privée en temps réel, albums photos, assistant de modération Lia et application Web installable (PWA).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

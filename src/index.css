@@ -1,0 +1,120 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+    --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+
+    --wb-accent: #06b6d4;
+    --wb-accent-hover: #0891b2;
+    --wb-accent-soft: rgba(6, 182, 212, 0.12);
+    --wb-accent-glow: rgba(6, 182, 212, 0.28);
+  }
+
+  [data-accent="emerald"] {
+    --wb-accent: #10b981;
+    --wb-accent-hover: #059669;
+    --wb-accent-soft: rgba(16, 185, 129, 0.12);
+    --wb-accent-glow: rgba(16, 185, 129, 0.28);
+  }
+
+  [data-accent="rose"] {
+    --wb-accent: #f43f5e;
+    --wb-accent-hover: #e11d48;
+    --wb-accent-soft: rgba(244, 63, 94, 0.12);
+    --wb-accent-glow: rgba(244, 63, 94, 0.28);
+  }
+
+  [data-accent="amber"] {
+    --wb-accent: #f59e0b;
+    --wb-accent-hover: #d97706;
+    --wb-accent-soft: rgba(245, 158, 11, 0.14);
+    --wb-accent-glow: rgba(245, 158, 11, 0.28);
+  }
+
+  [data-accent="blue"] {
+    --wb-accent: #3b82f6;
+    --wb-accent-hover: #2563eb;
+    --wb-accent-soft: rgba(59, 130, 246, 0.12);
+    --wb-accent-glow: rgba(59, 130, 246, 0.28);
+  }
+
+  body {
+    font-family: var(--font-body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.wb-surface-bg {
+  background-color: #f8fafc;
+  background-image: radial-gradient(
+    ellipse 75% 45% at 50% -12%,
+    var(--wb-accent-soft),
+    transparent 70%
+  );
+}
+
+.dark .wb-surface-bg {
+  background-color: #060913;
+  background-image: radial-gradient(
+    ellipse 80% 45% at 50% -10%,
+    var(--wb-accent-soft),
+    transparent 72%
+  );
+}
+
+.wb-card {
+  transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.dark .wb-card:hover {
+  border-color: rgba(148, 163, 184, 0.26);
+}
+
+.wb-accent-bg {
+  background-color: var(--wb-accent);
+  transition: background-color 150ms ease, box-shadow 150ms ease, transform 120ms ease;
+}
+.wb-accent-bg:hover {
+  background-color: var(--wb-accent-hover);
+}
+.wb-accent-bg:active {
+  transform: scale(0.985);
+}
+.wb-accent-text {
+  color: var(--wb-accent);
+}
+.wb-accent-soft {
+  background-color: var(--wb-accent-soft);
+}
+.wb-accent-border {
+  border-color: var(--wb-accent);
+}
+.wb-neon-shadow {
+  box-shadow: 0 0 26px -5px var(--wb-accent-glow);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

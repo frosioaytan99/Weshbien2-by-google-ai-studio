@@ -1,0 +1,115 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(ownerId) {
+      return isSignedIn() && request.auth.uid == ownerId;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'frosioaytan92@gmail.com'
+      );
+    }
+
+    function isValidUserCloudSettings(data) {
+      return data.keys().hasAll(['ownerId', 'themeMode', 'accentColor', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'themeMode', 'accentColor', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.themeMode is string
+        && data.themeMode.size() >= 4
+        && data.themeMode.size() <= 16
+        && data.themeMode in ['dark', 'light']
+        && data.accentColor is string
+        && data.accentColor.size() >= 3
+        && data.accentColor.size() <= 24
+        && data.accentColor in ['cyan', 'emerald', 'blue', 'violet', 'amber', 'rose']
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidWorkspaceBookmark(data) {
+      return data.keys().hasAll(['ownerId', 'product', 'resourceId', 'title', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'product', 'resourceId', 'title', 'url', 'createdAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.product is string
+        && data.product.size() >= 3
+        && data.product.size() <= 24
+        && data.product in ['drive', 'gmail', 'sheets', 'calendar', 'docs', 'slides', 'forms', 'tasks', 'chat', 'meet', 'contacts', 'classroom', 'keep']
+        && data.resourceId is string
+        && data.resourceId.size() >= 1
+        && data.resourceId.size() <= 200
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 160
+        && (!data.keys().hasAny(['url']) || (data.url is string && data.url.size() <= 512))
+        && data.createdAt is timestamp;
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && request.auth.uid == adminUid;
+      allow list, create, update, delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerified()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidUserCloudSettings(incoming());
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isValidUserCloudSettings(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['themeMode', 'accentColor', 'updatedAt'])
+        && (isOwner(userId) || isAdmin());
+      allow delete: if isVerified() && isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    match /workspace_bookmarks/{bookmarkId} {
+      allow get: if isValidId(bookmarkId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerified()
+        && isValidId(bookmarkId)
+        && isValidWorkspaceBookmark(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isVerified()
+        && isValidId(bookmarkId)
+        && isValidWorkspaceBookmark(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'url'])
+        && (existing().ownerId == request.auth.uid || isAdmin());
+      allow delete: if isVerified() && isValidId(bookmarkId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+  }
+}
